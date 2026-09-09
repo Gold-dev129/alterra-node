@@ -68,6 +68,12 @@ exports.createProduct = async (req, res) => {
             }
         }
         const newProduct = await Product.create(req.body);
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('productCreated', newProduct);
+        }
+
         res.status(201).json({
             status: 'success',
             data: { product: newProduct },
@@ -120,6 +126,12 @@ exports.updateProduct = async (req, res) => {
                 message: 'Product not found',
             });
         }
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('productUpdated', product);
+        }
+
         res.status(200).json({
             status: 'success',
             data: { product },
@@ -141,6 +153,12 @@ exports.deleteProduct = async (req, res) => {
                 message: 'Product not found',
             });
         }
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('productDeleted', req.params.id);
+        }
+
         res.status(204).json({
             status: 'success',
             data: null,
