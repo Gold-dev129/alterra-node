@@ -85,7 +85,7 @@ const orderSchema = new mongoose.Schema({
     },
     estimatedDelivery: {
         type: String,
-        default: '1-2 weeks'
+        default: '1-3 weeks'
     },
     paymentNote: {
         type: String

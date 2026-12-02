@@ -291,7 +291,7 @@ const sendConfirmationEmailForOrder = async (order) => {
                   <strong>Important Notice:</strong>
                   <ul style="margin: 5px 0 0 15px; padding: 0;">
                     <li>Due to the exclusive and bespoke nature of our items, we maintain a strict <strong>No Refund / No Exchange Policy</strong>. Please verify your choices before final submission.</li>
-                    <li>Standard custom order preparation and delivery takes <strong>1 to 2 weeks</strong>.</li>
+                    <li>Standard custom order preparation and delivery takes <strong>1 to 3 weeks</strong>.</li>
                     <li>Our team will contact you directly via phone or email once your items are ready for shipping to coordinate and settle delivery logistics.</li>
                   </ul>
                 </div>
@@ -345,7 +345,7 @@ exports.createOrder = async (req, res) => {
             user: req.user ? req.user._id : undefined,
             guestEmail: req.user ? undefined : req.body.shippingDetails?.email?.toLowerCase(),
             status: req.body.paymentReference ? 'Paid' : 'Pending',
-            paymentNote: "Payment for delivery will be communicated when your order is ready for shipping. Delivery takes 1-2 weeks."
+            paymentNote: "Payment for delivery will be communicated when your order is ready for shipping. Delivery takes 1-3 weeks."
         };
         const order = await Order.create(orderData);
 
