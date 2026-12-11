@@ -359,9 +359,8 @@ exports.createOrder = async (req, res) => {
                 amount: order.total
             });
         }
-        sendOrderPushNotifications(order);
-
         if (order.status === 'Paid') {
+            sendOrderPushNotifications(order);
             sendConfirmationEmailForOrder(order);
         }
 

@@ -73,11 +73,34 @@ exports.sendOrderPushNotifications = async (order) => {
         const subs = await PushSubscription.find();
         if (!subs.length) return;
 
-        const orderPayload = order?.toObject ? order.toObject() : order;
-        const payload = JSON.stringify({ order: orderPayload });
+        const rawOrder = order?.toObject ? order.toObject() : order || {};
+        const compactOrder = {
+            _id: rawOrder._id,
+            orderNumber: rawOrder.orderNumber,
+            status: rawOrder.status,
+            total: rawOrder.total,
+            shippingDetails: rawOrder.shippingDetails
+                ? {
+                      firstName: rawOrder.shippingDetails.firstName,
+                      lastName: rawOrder.shippingDetails.lastName,
+                      email: rawOrder.shippingDetails.email,
+                  }
+                : undefined,
+            items: Array.isArray(rawOrder.items)
+                ? rawOrder.items.map((item) => ({
+                      name: item?.name,
+                      quantity: item?.quantity,
+                  }))
+                : [],
+        };
+        const payload = JSON.stringify({ order: compactOrder });
+        const pushOptions = {
+            TTL: 86400,
+            urgency: 'high',
+        };
 
         const results = await Promise.allSettled(
-            subs.map((doc) => webpush.sendNotification(doc.subscription, payload))
+            subs.map((doc) => webpush.sendNotification(doc.subscription, payload, pushOptions))
         );
 
         const staleIds = [];
