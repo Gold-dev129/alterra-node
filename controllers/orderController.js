@@ -1,6 +1,7 @@
 const Order = require('../models/Order');
 const { Resend } = require('resend');
 const dns = require('dns');
+const { sendOrderPushNotifications } = require('./pushController');
 dns.setDefaultResultOrder('ipv4first');
 
 // Helper function to send email confirmation via Resend
@@ -358,6 +359,7 @@ exports.createOrder = async (req, res) => {
                 amount: order.total
             });
         }
+        sendOrderPushNotifications(order);
 
         if (order.status === 'Paid') {
             sendConfirmationEmailForOrder(order);
@@ -604,6 +606,7 @@ exports.payOrder = async (req, res) => {
                     amount: order.total
                 });
             }
+            sendOrderPushNotifications(order);
 
             // Trigger Resend email sending asynchronously
             sendConfirmationEmailForOrder(order);
@@ -667,6 +670,7 @@ exports.paystackWebhook = async (req, res) => {
                             amount: order.total
                         });
                     }
+                    sendOrderPushNotifications(order);
 
                     // Send emails
                     sendConfirmationEmailForOrder(order);
